@@ -57,7 +57,7 @@ def header(ws, row, col, labels):
         c.font, c.fill = Font(name="Arial", bold=True, color="FFFFFF"), HEAD
 
 
-dash["A1"] = "ShopSphere Management Dashboard"
+dash["A1"] = "E-Commerce Data Integration Dashboard - ShopSphere"
 dash["A1"].font = Font(name="Arial", bold=True, size=18, color="1F4E78")
 dash["A2"] = "Edit yellow cells to filter."
 filters = [("From date", data.order_date.min().to_pydatetime(), None), ("To date", data.order_date.max().to_pydatetime(), None),
@@ -95,6 +95,7 @@ for i, (label, formula, fmt) in enumerate(kpis):
     dash.cell(3 + i, 5, formula).number_format = fmt
 
 row = 11
+charts = 0
 
 
 def chart(anchor_row, first, last, title, line=False, col=3):
@@ -106,7 +107,9 @@ def chart(anchor_row, first, last, title, line=False, col=3):
     ch.x_axis.delete = ch.y_axis.delete = False
     if line:
         ch.series[0].smooth = False
-    dash.add_chart(ch, f"G{anchor_row}")
+    global charts
+    dash.add_chart(ch, "DH"[charts % 2] + str(11 + 13 * (charts // 2)))
+    charts += 1
 
 
 def table(title, column, keys, line=False):
@@ -121,7 +124,7 @@ def table(title, column, keys, line=False):
     last = first + len(keys) - 1
     status = column in ("payment_status", "delivery_status")
     chart(row, first, last, title + (" (orders)" if status else " (revenue)"), line, 2 if status else 3)
-    row = max(last + 2, row + 13)
+    row = last + 2
 
 
 table("Website vs Mobile", "source_system", ["Website", "Mobile App"])
@@ -151,7 +154,7 @@ def top10(title, key, names, value, label, start_col):
         dash.cell(r, 1, f'=IF({score}<1,"-",INDEX(Calc!${L(c_name)}$1:${L(c_name)}${n},{pos}))')
         dash.cell(r, 2, f"=INT({score})").number_format = "#,##0"
     chart(row, first, row + min(10, n), title, col=2)
-    row += 14
+    row += min(10, n) + 2
 
 
 top10("Top 10 products", "product_id", dict(zip(products.product_id, products.product_name)), "units", "Units", 1)
