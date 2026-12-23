@@ -1,0 +1,4 @@
+source,record_key,reason
+orders,WEB-W2002,invalid product reference
+orders,WEB-W2003,invalid quantity
+payments,PAY9002,invalid amount

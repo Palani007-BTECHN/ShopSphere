@@ -1,0 +1,16 @@
+product_id,product_name,category,brand,unit_price,stock_quantity
+PROD101,Wireless Headphones,Electronics,boAt,2500.0,6
+PROD102,Smart Watch,Electronics,Noise,3200.0,4
+PROD103,Power Bank,Electronics,Mi,1400.0,40
+PROD104,Bluetooth Speaker,Electronics,JBL,2900.0,8
+PROD105,Running Shoes,Footwear,Puma,3500.0,8
+PROD106,Sandals,Footwear,Bata,900.0,8
+PROD107,Cotton T-Shirt,Fashion,H&M,600.0,4
+PROD108,Denim Jeans,Fashion,Levis,2200.0,120
+PROD109,Mixer Grinder,Home,Prestige,3800.0,4
+PROD110,Water Bottle,Home,Milton,450.0,120
+PROD111,Bedsheet Set,Home,Bombay Dyeing,1300.0,75
+PROD112,Face Wash,Beauty,Himalaya,220.0,4
+PROD113,Sunscreen,Beauty,Lakme,480.0,4
+PROD114,Backpack,Accessories,Wildcraft,1800.0,4
+PROD115,Sunglasses,Accessories,Fastrack,1100.0,8
