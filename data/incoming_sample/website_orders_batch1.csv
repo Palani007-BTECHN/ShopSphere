@@ -1,0 +1,3 @@
+website_order_id,customer_id,product_id,order_date,quantity,unit_price,order_status
+W1002,C003,PROD101,2026-12-17,2,2500,Shipped
+W3001,C007,PROD105,2026-12-22,1,3500,Placed
