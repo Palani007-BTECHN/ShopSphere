@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShopSphere Dashboard</title>
+<style>
+body{font-family:Arial,sans-serif;margin:0;padding:16px;background:#f4f6f8;color:#1b2430}
+#filters,#kpis,#charts{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+label{display:flex;flex-direction:column;font-size:12px}
+.card{background:#fff;border-radius:8px;padding:12px;flex:1 1 300px}
+.row{display:grid;grid-template-columns:140px 1fr 80px;gap:8px;font-size:13px;margin:4px 0}
+.bar{background:#1f4e78;height:14px}
+table{width:100%;border-collapse:collapse;background:#fff;font-size:13px}
+td,th{border-bottom:1px solid #ddd;padding:6px;text-align:left}
+</style></head><body>
+<h1>ShopSphere Dashboard</h1><p id="note">Loading…</p>
+<div id="filters"></div><div id="kpis"></div><div id="charts"></div>
+<h2>Reconciliation issues</h2><div style="overflow-x:auto"><table id="issues"></table></div>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text ?? ""; if (cls) e.className = cls; return e; };
+const names = {from:"From date", to:"To date", source_system:"Source", city:"City", category:"Category", order_status:"Order status"};
+const inputs = {};
+for (const [key, title] of Object.entries(names)) {
+  const box = el("label", title), input = el(key === "from" || key === "to" ? "input" : "select");
+  if (input.tagName === "INPUT") input.type = "date"; else input.add(new Option("All", ""));
+  input.onchange = refresh; inputs[key] = input; box.append(input); $("filters").append(box);
+}
+async function refresh() {
+  const query = new URLSearchParams(Object.entries(inputs).filter(([, i]) => i.value).map(([k, i]) => [k, i.value]));
+  try {
+    const res = await fetch("/api/dashboard?" + query), data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    $("note").textContent = "Data source: " + data.origin + ". Revenue excludes cancelled and returned orders.";
+    for (const [key, values] of Object.entries(data.options))
+      if (inputs[key].options.length === 1) values.forEach(v => inputs[key].add(new Option(v, v)));
+    $("kpis").replaceChildren(...Object.entries(data.kpis).map(([k, v]) => {
+      const card = el("div", k, "card"); card.append(el("h2", v.toLocaleString("en-IN"))); return card; }));
+    $("charts").replaceChildren(...Object.entries(data.charts).map(([title, rows]) => {
+      const card = el("div", "", "card"), max = Math.max(1, ...rows.map(r => r[1]));
+      card.append(el("h3", title));
+      if (!rows.length) card.append(el("p", "No data for these filters"));
+      for (const [label, value] of rows) {
+        const row = el("div", "", "row"), bar = el("div", "", "bar");
+        bar.style.width = (100 * value / max) + "%";
+        row.append(el("span", label), bar, el("span", value.toLocaleString("en-IN")));
+        card.append(row);
+      }
+      return card; }));
+    const table = $("issues"); table.replaceChildren();
+    for (const i of [{issue_type:"Issue", severity:"Severity", order_id:"Order", detail:"Detail"}, ...data.issues]) {
+      const tr = table.insertRow(); [i.issue_type, i.severity, i.order_id, i.detail].forEach(v => tr.append(el("td", v)));
+    }
+  } catch (error) { $("note").textContent = "Could not load data: " + error.message; }
+}
+refresh();
+</script></body></html>
